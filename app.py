@@ -37,13 +37,11 @@ def home():
             file.save(file_path)
             
             # Process the image
-            prediction, confidence, visuals, dip_features = predictor.process_upload(file_path)
-
+            prediction, confidence = predictor.process_upload(file_path)
+            
             return render_template('result.html',
                                 prediction=prediction,
                                 confidence=confidence,
-                                cnn_visuals=visuals,
-                                dip_features=dip_features,
                                 result_class='authentic' if prediction == 'Authentic' else 'tampered',
                                 filename=filename,
                                 analysis_date=datetime.now().strftime('%Y-%m-%d %H:%M:%S'))

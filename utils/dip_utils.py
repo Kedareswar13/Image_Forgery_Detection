@@ -1,5 +1,7 @@
 import cv2
 import numpy as np
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from skimage import feature, filters
 import os
@@ -28,7 +30,7 @@ class DIPFeatureExtractor:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         laplacian = cv2.Laplacian(gray, cv2.CV_64F)
         
-        if self.visualize and self.class_counts[class_label] < 5:
+        if self.visualize:
             self._save_plot(laplacian, 
                           f'Laplacian - Sharpness: {laplacian.var():.2f}',
                           f'{img_name}_sharpness.png',
@@ -39,7 +41,7 @@ class DIPFeatureExtractor:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         edges = filters.sobel(gray)
         
-        if self.visualize and self.class_counts[class_label] < 5:
+        if self.visualize:
             self._save_plot(edges, 
                           f'Edge Density: {np.mean(edges):.4f}',
                           f'{img_name}_edge_density.png',
@@ -50,7 +52,7 @@ class DIPFeatureExtractor:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         kp, _ = self.sift.detectAndCompute(gray, None)
         
-        if self.visualize and self.class_counts[class_label] < 5:
+        if self.visualize:
             img_kp = cv2.drawKeypoints(gray, kp, None)
             self._save_plot(img_kp, 
                           f'SIFT Keypoints: {len(kp)}',
@@ -62,7 +64,7 @@ class DIPFeatureExtractor:
         gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
         noise = gray - cv2.medianBlur(gray, 3)
         
-        if self.visualize and self.class_counts[class_label] < 5:
+        if self.visualize:
             self._save_plot(noise, 
                           f'Noise Level: {np.std(noise):.2f}',
                           f'{img_name}_noise.png',
@@ -75,7 +77,7 @@ class DIPFeatureExtractor:
         _, thresh = cv2.threshold(diff_gray, 30, 255, cv2.THRESH_BINARY)
         contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         
-        if self.visualize and self.class_counts[class_label] < 5 and len(contours) > 0:
+        if self.visualize and len(contours) > 0:
             display_img = orig.copy()
             cv2.drawContours(display_img, contours, -1, (0,255,0), 2)
             self._save_plot(cv2.cvtColor(display_img, cv2.COLOR_BGR2RGB),
@@ -103,7 +105,9 @@ class DIPFeatureExtractor:
             'tamper_ratio': self.calculate_tamper_ratio(orig, proc, img_name, class_label)
         }
 
-        if self.visualize and self.class_counts[class_label] < 5:
-            self.class_counts[class_label] += 1
+        # Add derived feature to match training CSV: sharpness_noise_ratio
+        # Protect against division by zero by adding a tiny epsilon
+        eps = 1e-8
+        features['sharpness_noise_ratio'] = features['sharpness'] / (features['noise_level'] + eps)
 
         return features

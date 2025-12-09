@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Forgery Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Image Forgery Detection</h1>
+            <p class="subtitle">Upload an image to check for potential tampering</p>
+        </header>
+
+        <div class="upload-card">
+            <div class="upload-area" id="dropZone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h2>Drag & Drop Image Here</h2>
+                <p>or</p>
+                <form action="/" method="post" enctype="multipart/form-data" id="uploadForm">
+                    <label for="fileInput" class="btn primary-btn">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </label>
+                    <input type="file" id="fileInput" name="file" accept="image/*" style="display: none">
+                </form>
+                <p class="file-types">Supported formats: JPG, JPEG, PNG</p>
+            </div>
+
+            <div class="upload-info">
+                <div class="info-item">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Maximum file size: 16MB</p>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <p>Analysis takes a few seconds</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <h2>How It Works</h2>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-upload"></i>
+                    <h3>Upload</h3>
+                    <p>Select an image from your device</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-microchip"></i>
+                    <h3>Analyze</h3>
+                    <p>Our AI examines the image for signs of tampering</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Results</h3>
+                    <p>Get detailed analysis with confidence score</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const uploadForm = document.getElementById('uploadForm');
+
+            // Handle drag and drop
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('dragover');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length) {
+                    fileInput.files = files;
+                    uploadForm.submit();
+                }
+            });
+
+            // Handle file input change
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length) {
+                    uploadForm.submit();
+                }
+            });
+
+            // Handle click on drop zone
+            dropZone.addEventListener('click', () => {
+                fileInput.click();
+            });
+        });
+    </script>
+</body>
+</html>
